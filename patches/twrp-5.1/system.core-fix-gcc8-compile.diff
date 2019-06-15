@@ -1,0 +1,13 @@
+diff --git a/mkbootimg/mkbootimg.c b/mkbootimg/mkbootimg.c
+index 0ad9de2..2797405 100644
+--- a/mkbootimg/mkbootimg.c
++++ b/mkbootimg/mkbootimg.c
+@@ -209,7 +209,7 @@ int main(int argc, char **argv)
+     hdr.cmdline[BOOT_ARGS_SIZE - 1] = '\0';
+     if (cmdlen >= (BOOT_ARGS_SIZE - 1)) {
+         cmdline += (BOOT_ARGS_SIZE - 1);
+-        strncpy((char *)hdr.extra_cmdline, cmdline, BOOT_EXTRA_ARGS_SIZE);
++        strncpy((char *)hdr.extra_cmdline, cmdline, BOOT_EXTRA_ARGS_SIZE - 1);
+     }
+ 
+     kernel_data = load_file(kernel_fn, &hdr.kernel_size);
