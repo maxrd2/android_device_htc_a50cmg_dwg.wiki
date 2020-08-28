@@ -1,0 +1,24 @@
+commit a3336c2694f0fae96ca491b89b204569206eda0b
+Author: Mladen Milinkovic <maxrd2@smoothware.net>
+Date:   Sat Aug 29 00:30:54 2020 +0200
+
+    Fix build of host static libraries
+    
+    Host static libraries are broken - using GNU ar (GNU Binutils) 2.35
+    
+    Change-Id: If0d8b8cf2e5cec013963b1b59d0f35cb0900bd4f
+
+diff --git a/core/definitions.mk b/core/definitions.mk
+index 01817fc..e447932 100644
+--- a/core/definitions.mk
++++ b/core/definitions.mk
+@@ -1240,8 +1240,7 @@ define transform-host-o-to-static-lib
+ $(extract-and-include-host-whole-static-libs)
+ @echo -e ${PRT_HST}"host StaticLib:"${CL_RST}" $(PRIVATE_MODULE) ($@)"
+ $(call split-long-arguments,$($(PRIVATE_2ND_ARCH_VAR_PREFIX)HOST_AR) \
+-    $($(PRIVATE_2ND_ARCH_VAR_PREFIX)HOST_GLOBAL_ARFLAGS) \
+-    $(PRIVATE_ARFLAGS) $@,$(filter %.o, $^))
++    crsD $@,$(filter %.o, $^))
+ endef
+ 
+ 

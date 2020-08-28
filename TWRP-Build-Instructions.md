@@ -32,10 +32,21 @@ virtualenv2 --system-site-packages venv
 export LC_ALL=C # without this compilation will fail
 ```
 
-### Patch some buffer overruns and compilation errors/warnings
+### Patch some build errors
+Here are patches for compilation errors I've encountered.
+You might not need these since upstream code keeps changing and your build system might be different than mine.
+Also they might fail if upstream code changes much.
+
+You can apply some of these if/when build below fails.
 ```sh
-curl -s https://raw.githubusercontent.com/wiki/maxrd2/android_device_htc_a50cmg_dwg/patches/twrp-5.1/system.core-fix-gcc8-compile.diff | patch -d system/core -p 1
-curl -s https://raw.githubusercontent.com/wiki/maxrd2/android_device_htc_a50cmg_dwg/patches/twrp-5.1/external.sepolicy-fix-gcc8-compile.diff | patch -d external/sepolicy -p 1
+url=https://raw.githubusercontent.com/wiki/maxrd2/android_device_htc_a50cmg_dwg/patches/twrp-5.1
+# Fix buffer overruns and compilation errors/warnings
+curl -s $url/system.core-fix-gcc8-compile.diff | patch -d system/core -p 1
+curl -s $url/external.sepolicy-fix-gcc8-compile.diff | patch -d external/sepolicy -p 1
+# Fix checkpolicy build error
+curl -s $url/external.checkpolicy.fix-fno-common.diff | patch -d external/checkpolicy -p 1
+# Fix broken static libs with GNU ar 2.35
+curl -s $url/build.omnirom-fix-host-static-libs.diff | patch -d build -p 1
 ```
 
 ### Build
