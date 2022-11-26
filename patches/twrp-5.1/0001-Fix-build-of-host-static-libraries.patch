@@ -1,0 +1,41 @@
+From d3e903528e8fb24c624a293a0073065aeba29be1 Mon Sep 17 00:00:00 2001
+From: Mladen Milinkovic <maxrd2@smoothware.net>
+Date: Sat, 26 Nov 2022 13:17:45 +0100
+Subject: [PATCH] Fix build of host static libraries
+
+Host static libraries are broken - using GNU ar (GNU Binutils) 2.39
+
+Change-Id: Ie005a1b125378a6dabbd2d06eb98478c709ddf91
+---
+ core/definitions.mk | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/core/definitions.mk b/core/definitions.mk
+index 01817fc..18a0ffb 100644
+--- a/core/definitions.mk
++++ b/core/definitions.mk
+@@ -1219,8 +1219,9 @@ $(hide) ldir=$(PRIVATE_INTERMEDIATES_DIR)/WHOLE/$(basename $(notdir $(1)))_objs;
+     mkdir -p $$ldir; \
+     filelist=; \
+     for f in `$($(PRIVATE_2ND_ARCH_VAR_PREFIX)HOST_AR) t $(1) | \grep '\.o$$'`; do \
+-        $($(PRIVATE_2ND_ARCH_VAR_PREFIX)HOST_AR) p $(1) $$f > $$ldir/$$f; \
+-        filelist="$$filelist $$ldir/$$f"; \
++        fb="$$(basename "$$f")"; \
++        $($(PRIVATE_2ND_ARCH_VAR_PREFIX)HOST_AR) pP $(1) $$f > $$ldir/$$fb; \
++        filelist="$$filelist $$ldir/$$fb"; \
+     done ; \
+     $($(PRIVATE_2ND_ARCH_VAR_PREFIX)HOST_AR) $($(PRIVATE_2ND_ARCH_VAR_PREFIX)HOST_GLOBAL_ARFLAGS) \
+         $(PRIVATE_ARFLAGS) $@ $$filelist
+@@ -1240,8 +1241,7 @@ define transform-host-o-to-static-lib
+ $(extract-and-include-host-whole-static-libs)
+ @echo -e ${PRT_HST}"host StaticLib:"${CL_RST}" $(PRIVATE_MODULE) ($@)"
+ $(call split-long-arguments,$($(PRIVATE_2ND_ARCH_VAR_PREFIX)HOST_AR) \
+-    $($(PRIVATE_2ND_ARCH_VAR_PREFIX)HOST_GLOBAL_ARFLAGS) \
+-    $(PRIVATE_ARFLAGS) $@,$(filter %.o, $^))
++    crsD $@,$(filter %.o, $^))
+ endef
+ 
+ 
+-- 
+2.38.1
+

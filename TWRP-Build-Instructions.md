@@ -27,9 +27,11 @@ Create `.repo/local_manifests/a50cmg_dwg.xml` and add:
 ```sh
 repo sync -j4 -c
 . build/envsetup.sh
-virtualenv2 --system-site-packages venv
+virtualenv --python /usr/bin/python2 --system-site-packages venv
 . venv/bin/activate
 export LC_ALL=C # without this compilation will fail
+export ANDROID_JAVA_HOME=/usr/lib/jvm/java-8-openjdk
+export PATH="$ANDROID_JAVA_HOME/bin:$PATH"
 ```
 
 ### Patch some build errors
@@ -45,15 +47,17 @@ curl -s $url/system.core-fix-gcc8-compile.diff | patch -d system/core -p 1
 curl -s $url/external.sepolicy-fix-gcc8-compile.diff | patch -d external/sepolicy -p 1
 # Fix checkpolicy build error
 curl -s $url/external.checkpolicy.fix-fno-common.diff | patch -d external/checkpolicy -p 1
-# Fix broken static libs with GNU ar 2.35
+# Fix static libs link errors (GNU ar 2.35)
 curl -s $url/build.omnirom-fix-host-static-libs.diff | patch -d build -p 1
+# Fix static libs link errors (GNU ar 2.39)
+curl -s $url/0001-Fix-build-of-host-static-libraries.patch | git -C build am
 ```
 
 ### Build
 ```sh
 lunch omni_a50cmg_dwg-eng
-make -j4 installclean
-make -j4 recoveryimage
+make -j$(nproc) installclean
+make -j$(nproc) recoveryimage
 ```
 
 Successfull build will produce TWRP image: `out/target/product/a50cmg_dwg/recovery.img` which can be flashed with:
