@@ -1,4 +1,4 @@
-# TWRP - Build Instructions
+# TWRP 5.1 - Build Instructions
 
 Steps to build TWRP recovery for HTC Desire 728G Dual Sim (a50cmg_dwg) on Arch Linux.
 
